@@ -1,0 +1,10 @@
+.scratch/
+__pycache__/
+*.pyc
+GPTMem/
+pageindex-output/
+*.tar
+*.tar.zst
+*.zip
+.env
+secrets/
