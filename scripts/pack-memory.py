@@ -20,7 +20,7 @@ def main():
    if page.exists():
     (stage/'index/pageindex').mkdir(parents=True)
     for p in page.glob('*.json'): shutil.copy2(p,stage/'index/pageindex'/p.name)
-   official=(page/'official-tree.json').exists(); manifest={'pack_id':pid,'scope':'conversation-memory','source_ids':[meta['source_sha256']],'index_status':'PASS_OFFICIAL_PAGEINDEX' if official else 'SKIPPED_BLOCKED','pageindex_version':'0.7.4' if official else ('local-structural-tree-v1' if page.exists() else None),'adapter_version':'exporter-parser-v1','search_status':'literal_cli_available','archive_format':a.format}; (stage/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+   env=json.loads((page/'environment.json').read_text()) if (page/'environment.json').exists() else {}; mapping=json.loads((page/'official-mapping.json').read_text()) if (page/'official-mapping.json').exists() else {}; official=(page/'official-tree.json').exists() and env.get('index_status')=='PASS' and mapping.get('status')=='PASS' and mapping.get('source_sha256')==meta['source_sha256'] and mapping.get('mapped_message_count')==198; status='PASS_OFFICIAL_PAGEINDEX' if official else 'SKIPPED_BLOCKED'; manifest={'pack_id':pid,'scope':'conversation-memory','source_ids':[meta['source_sha256']],'index_status':status,'pageindex_version':env.get('sdk_version') if official else ('local-structural-tree-v1' if page.exists() else None),'adapter_version':'exporter-parser-v1','search_status':'literal_cli_available','index_verification':{'official_tree_sha256':env.get('output_tree_sha256'),'official_mapping_status':mapping.get('status'),'mapped_message_count':mapping.get('mapped_message_count'),'unmapped_official_node_count':mapping.get('unmapped_official_node_count')},'archive_format':a.format}; (stage/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
    sums=[]
    for p in sorted(x for x in stage.rglob('*') if x.is_file()): sums.append(f'{digest(p)}  {p.relative_to(stage).as_posix()}')
    (stage/'integrity/SHA256SUMS').write_text('\n'.join(sums)+'\n'); archive=r/'packs'/(pid+('.zip' if a.format=='zip' else '.tar.zst')); archive.parent.mkdir(exist_ok=True)
@@ -29,7 +29,7 @@ def main():
      for p in sorted(stage.rglob('*')):
       if p.is_file(): z.write(p,p.relative_to(stage).as_posix())
    else: subprocess.run(['tar','--zstd','-cf',str(archive),'-C',str(stage),'.'],check=True)
-   rec={'pack_id':pid,'scope':'conversation-memory','content_sha256':digest(archive),'archive_format':a.format,'pack_path':str(archive),'source_ids':[meta['source_sha256']],'index_status':'PASS_OFFICIAL_PAGEINDEX' if official else 'SKIPPED_BLOCKED'}
+   rec={'pack_id':pid,'scope':'conversation-memory','content_sha256':digest(archive),'archive_format':a.format,'pack_path':str(archive),'source_ids':[meta['source_sha256']],'index_status':status}
    with catalog.open('a',encoding='utf-8') as f: f.write(json.dumps(rec,sort_keys=True)+'\n')
    known.add(pid)
    made+=1
