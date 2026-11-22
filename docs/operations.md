@@ -17,4 +17,14 @@ python3 PageIndex2GPT/scripts/verify-official-tree.py \
 
 公式Tree経由のliteral検索は`query.py --official --literal '検索語'`です。独自Tree検索と公式Tree検索は別経路として結果に記録します。
 
+Phase 3の応答採点は次で実行します。
+
+```sh
+python3 PageIndex2GPT/scripts/verify-phase3-response.py \
+  --response "$HOME/GPTMem/audits/phase3-ai-response-codex-r2.txt" \
+  --source "$HOME/GPTMem/sources/01bf27fa29b96f7a29443a765e46ab516c4dde2e70b924e7424631755986f913/original.md"
+```
+
+これは「応答が過去成果を保持したか」の判定であり、BRGの長文実受信・処理完了・停止試験とは分離しています。後段INGESTが外部AI設定不足で失敗した場合はPhase 3完了にしません。
+
 親repoはpublic、子repoはprivateです。権限のある環境では`git clone --recurse-submodules`を使い、GitHub認証がない第三者はprivate submoduleを取得できません。

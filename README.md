@@ -25,3 +25,7 @@ GPTMEM_ROOT="$HOME/GPTMem" PageIndex2GPT/scripts/query.py --source-sha SHA256 --
 ```
 
 `pageindex2gpt-local`は公式PageIndex Treeではありません。公式SDK/API未設定時の決定論的な代替表示であり、実索引成功とは別 status です。
+
+## Phase 3 E2E
+
+`verify-phase3-response.py`は、実AI応答が既存の確定成果を保持し、未確認事項を断定せず、`q`だけの成功で長文障害を合格にしないことを自動採点します。実行結果と応答本文はprivateな`$HOME/GPTMem/audits`に保存し、Gitへ入れません。長文WebSocket受信・処理完了・SIGINTは親BRGの実行環境で別々に検証します。
